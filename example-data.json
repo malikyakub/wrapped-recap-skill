@@ -1,0 +1,50 @@
+{
+  "name": "Alex Rivera",
+  "location": "Austin, USA",
+  "period": "2026",
+  "quote": "Teacher by trade, mentor by habit, always one lesson ahead.",
+  "character": {"name": "Teacher", "trait": "Turns hard topics into steps students can follow."},
+  "characters": [
+    {"name": "Mentor", "trait": "Coaches new teachers"},
+    {"name": "Curriculum Designer", "trait": "Rewrites units that don't land"},
+    {"name": "Robotics Coach", "trait": "Runs the after-school club"},
+    {"name": "Lifelong Learner", "trait": "Always mid-course on something"}
+  ],
+  "superpower": {"title": "Makes complex ideas simple", "sub": "Students move from confused to confident fast."},
+  "weakness": {"title": "Over-prepares every lesson", "sub": "Three backup plans for a lesson that always works."},
+  "projects": {"label": "ranked by how often they came up", "items": [
+    {"title": "Grade 9 science redesign", "sub": "New unit plans"},
+    {"title": "Robotics club", "sub": "Weekly after-school sessions"},
+    {"title": "Mentoring new teachers", "sub": "Two first-year colleagues"}
+  ]},
+  "tools_label": "Your tools and skills",
+  "tools": [
+    {"group": "Teaching", "items": ["Lesson design", "Differentiation", "Assessment"]},
+    {"group": "Tools", "items": ["Google Classroom", "Canva", "Kahoot"]},
+    {"group": "People", "items": ["Mentoring", "Parent communication"]}
+  ],
+  "timeline": [
+    {"when": "Jan", "text": "Redesigned the Grade 9 science course"},
+    {"when": "Mar", "text": "Launched the school robotics club"},
+    {"when": "Jun", "text": "Mentored two first-year teachers"},
+    {"when": "Oct", "text": "Robotics team placed 2nd in the district", "highlight": true}
+  ],
+  "awards": [
+    {"icon": "ti-clipboard-check", "title": "Most over-prepared", "sub": "Three backup plans per lesson"},
+    {"icon": "ti-robot", "title": "Club builder", "sub": "Robotics club from zero"},
+    {"icon": "ti-users", "title": "Go-to colleague", "sub": "New teachers lean on you"}
+  ],
+  "signature": {"line": "Plan three ways to teach it, then pick the simplest.", "proof": "Proof: the Grade 9 science redesign."},
+  "roast": "Three backup plans for a lesson that already works.",
+  "toast": "Your students learn how to think, not just what to memorize.",
+  "tier": {"name": "Rare", "line": "You teach, mentor, and build programs.", "bars": [
+    {"label": "Pace", "pct": 70, "note": "steady and reliable"},
+    {"label": "Versatility", "pct": 85, "note": "teaches, mentors, organizes"},
+    {"label": "Resourcefulness", "pct": 80, "note": "makes more from less"}
+  ]},
+  "note": "You make hard things feel doable for other people. Your risk is doing too much of the preparing yourself. Let a colleague take one thing off your plate this term.",
+  "tagline": "High school science teacher and robotics coach. Making hard ideas simple, one lesson at a time.",
+  "contact": ["alex.rivera@example.com"],
+  "recap_headline": "Teacher first, program builder next.",
+  "goal": "Lead a school-wide science program next year."
+}

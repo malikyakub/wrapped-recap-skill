@@ -1,0 +1,151 @@
+<h2 class="sr-only">Claude Wrapped flip card. Tap the card to move through each step.</h2>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0;">
+  <div id="holder" style="width: 392px; height: 224px;">
+    <div id="scaler" style="width: 392px; height: 224px; transform-origin: 0 0;">
+      <div id="card" role="button" tabindex="0" aria-label="Flip to next step" style="width: 392px; height: 224px; perspective: 1200px; cursor: pointer;">
+        <div id="inner" style="position: relative; width: 392px; height: 224px; transition: transform 0.6s; transform-style: preserve-3d;">
+          <div id="f0" style="position: absolute; left: 0; top: 0; width: 392px; height: 224px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 14px 16px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;"></div>
+          <div id="f1" style="position: absolute; left: 0; top: 0; width: 392px; height: 224px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 14px 16px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; height: 16px;">
+    <div id="dots" style="display: flex; gap: 5px;"></div>
+    <span id="hint" style="font-size: 12px; color: var(--text-muted);">Tap the card to flip</span>
+  </div>
+</div>
+<script>
+/* Replace __DATA_JSON__ with the person's data object (see references/data-schema.md). */
+var D = __DATA_JSON__;
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+var row = 'display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg-neutral);border-radius:8px;padding:4px 10px;';
+var pill = 'font-size:11px;padding:3px 8px;border-radius:var(--radius);background:var(--bg-accent);color:var(--text-accent);';
+var tag = 'font-size:11px;padding:3px 8px;border-radius:var(--radius);background:var(--bg-neutral);color:var(--text-primary);';
+function head(t, icon) {
+  return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;height:18px;flex-shrink:0;"><span style="font-size:12px;color:var(--text-secondary);">' + esc(t) + '</span><i class="ti ' + icon + '" style="font-size:18px;color:var(--text-muted);" aria-hidden="true"></i></div>';
+}
+function proj(n, t, s) {
+  return '<div style="' + row + '"><div style="display:flex;gap:10px;align-items:center;"><span style="font-size:15px;font-weight:500;color:var(--text-muted);min-width:12px;">' + n + '</span><span style="font-size:13px;font-weight:500;">' + esc(t) + '</span></div><span style="font-size:11px;color:var(--text-secondary);text-align:right;">' + esc(s || '') + '</span></div>';
+}
+function award(icon, t, s) {
+  return '<div style="' + row + '"><div style="display:flex;gap:10px;align-items:center;"><i class="ti ' + (icon || 'ti-trophy') + '" style="font-size:16px;color:var(--text-secondary);" aria-hidden="true"></i><span style="font-size:13px;font-weight:500;">' + esc(t) + '</span></div><span style="font-size:11px;color:var(--text-secondary);text-align:right;">' + esc(s || '') + '</span></div>';
+}
+function tl(d, t, hi) {
+  var c = hi ? 'var(--text-accent)' : null;
+  return '<div style="display:flex;gap:10px;"><span style="font-size:11px;color:' + (c || 'var(--text-secondary)') + ';min-width:58px;padding-top:1px;">' + esc(d) + '</span><span style="font-size:12px;line-height:1.4;color:' + (c || 'var(--text-primary)') + ';">' + esc(t) + '</span></div>';
+}
+function block(label, icon, title, sub) {
+  var s = sub ? '<p style="font-size:11px;line-height:1.4;color:var(--text-secondary);margin:0;">' + esc(sub) + '</p>' : '';
+  return '<div style="display:flex;gap:12px;align-items:flex-start;background:var(--bg-neutral);border-radius:8px;padding:6px 10px;flex:1;min-height:0;"><i class="ti ' + icon + '" style="font-size:20px;color:var(--text-secondary);margin-top:1px;" aria-hidden="true"></i><div><p style="font-size:11px;color:var(--text-secondary);margin:0 0 1px;">' + esc(label) + '</p><p style="font-size:13px;font-weight:500;line-height:1.3;margin:0 0 2px;">' + esc(title) + '</p>' + s + '</div></div>';
+}
+function group(label, items) {
+  var h = '<p style="font-size:11px;color:var(--text-secondary);margin:0 0 4px;">' + esc(label) + '</p><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">';
+  for (var i = 0; i < items.length && i < 6; i++) { h += '<span style="' + tag + '">' + esc(items[i]) + '</span>'; }
+  return h + '</div>';
+}
+function bar(label, pct, note) {
+  pct = Math.max(0, Math.min(100, Number(pct) || 0));
+  return '<div style="margin-bottom:7px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:12px;font-weight:500;">' + esc(label) + '</span><span style="font-size:11px;color:var(--text-secondary);">' + esc(note || '') + '</span></div><div style="height:8px;border-radius:4px;background:var(--bg-neutral);"><div style="height:8px;border-radius:4px;width:' + pct + '%;background:var(--fill-accent);"></div></div></div>';
+}
+
+/* Build steps. A step is skipped when its data is missing, so nothing is invented. */
+var steps = [];
+var ch = D.character;
+if (D.quote) steps.push(head('Claude Wrapped' + (D.period ? ' ' + D.period : ''), 'ti-sparkles') + '<div style="flex:1;display:flex;align-items:center;"><p style="font-family:var(--font-voice);font-size:21px;line-height:1.35;margin:0;">\u201C' + esc(D.quote) + '\u201D</p></div><p style="font-size:11px;color:var(--text-muted);margin:0;">' + esc(D.name || '') + '</p>');
+if (ch) {
+  steps.push(head('Top character', 'ti-id-badge-2') + '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;"><p style="font-size:26px;font-weight:500;line-height:1.2;margin:0 0 4px;">' + esc(ch.name) + '</p><p style="font-size:13px;line-height:1.4;color:var(--text-secondary);margin:0;">' + esc(ch.trait || '') + '</p></div><div><p style="font-size:14px;font-weight:500;margin:0;line-height:1.3;">' + esc(D.name || '') + '</p><p style="font-size:11px;color:var(--text-secondary);margin:0;">' + esc(D.location || '') + '</p></div>');
+}
+if (D.characters && D.characters.length) {
+  var nh = '';
+  for (var n = 0; n < D.characters.length && n < 4; n++) { nh += proj(n + 2, D.characters[n].name, D.characters[n].trait); }
+  steps.push(head('Next characters', 'ti-users') + '<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;justify-content:center;">' + nh + '</div>');
+}
+if (D.superpower && D.weakness) steps.push(head('Superpower and weakness', 'ti-bolt') + '<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">' + block('Superpower', 'ti-rocket', D.superpower.title, D.superpower.sub) + block('Weakness', 'ti-stack-2', D.weakness.title, D.weakness.sub) + '</div>');
+if (D.projects && D.projects.items && D.projects.items.length >= 2) {
+  var ph = '';
+  for (var p = 0; p < D.projects.items.length && p < 4; p++) { ph += proj(p + 1, D.projects.items[p].title, D.projects.items[p].sub); }
+  steps.push(head('Top projects' + (D.projects.label ? '  |  ' + D.projects.label : ''), 'ti-folders') + '<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;justify-content:center;">' + ph + '</div>');
+}
+if (D.tools && D.tools.length) {
+  var gh = '';
+  for (var g = 0; g < D.tools.length && g < 3; g++) { gh += group(D.tools[g].group, D.tools[g].items); }
+  steps.push(head(D.tools_label || 'Your tools and skills', 'ti-tools') + '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;">' + gh + '</div>');
+}
+if (D.timeline && D.timeline.length >= 3) {
+  var th = '';
+  for (var t = 0; t < D.timeline.length && t < 6; t++) { th += tl(D.timeline[t].when, D.timeline[t].text, D.timeline[t].highlight); }
+  steps.push(head(D.period ? 'Your ' + D.period + ' story' : 'Growth timeline', 'ti-timeline') + '<div style="display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;">' + th + '</div>');
+}
+if (D.awards && D.awards.length >= 2) {
+  var ah = '';
+  for (var a = 0; a < D.awards.length && a < 4; a++) { ah += award(D.awards[a].icon, D.awards[a].title, D.awards[a].sub); }
+  steps.push(head('Awards', 'ti-trophy') + '<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;justify-content:center;">' + ah + '</div>');
+}
+if (D.signature) steps.push(head('Signature move', 'ti-wand') + '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;"><p style="font-size:20px;font-weight:500;line-height:1.3;margin:0 0 8px;">' + esc(D.signature.line) + '</p><p style="font-size:12px;line-height:1.4;color:var(--text-secondary);margin:0;">' + esc(D.signature.proof || '') + '</p></div>');
+if (D.roast && D.toast) steps.push(head('Roast and toast', 'ti-flame') + '<div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">' + block('Roast', 'ti-flame', D.roast, '') + block('Toast', 'ti-glass', D.toast, '') + '</div>');
+if (D.tier && D.tier.bars && D.tier.bars.length) {
+  var bh = '';
+  for (var b = 0; b < D.tier.bars.length && b < 3; b++) { bh += bar(D.tier.bars[b].label, D.tier.bars[b].pct, D.tier.bars[b].note); }
+  steps.push(head('Your tier', 'ti-diamond') + '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px;"><span style="font-size:24px;font-weight:500;line-height:1.2;">' + esc(D.tier.name) + '</span><span style="font-size:12px;color:var(--text-secondary);">' + esc(D.tier.line || '') + '</span></div><div style="flex:1;">' + bh + '</div><p style="font-size:10px;color:var(--text-muted);margin:0;">Claude\u2019s estimate from your history, not a test result.</p>');
+}
+if (D.note) steps.push(head('A note from Claude', 'ti-message-heart') + '<div style="flex:1;display:flex;align-items:center;"><p style="font-family:var(--font-voice);font-size:15px;line-height:1.5;margin:0;">' + esc(D.note) + '</p></div><p style="font-size:11px;color:var(--text-muted);margin:0;">Claude</p>');
+if (D.tagline) {
+  var cl = '';
+  for (var k = 0; k < (D.contact || []).length && k < 3; k++) { cl += '<p style="font-size:11px;color:var(--text-secondary);margin:0;">' + esc(D.contact[k]) + '</p>'; }
+  steps.push(head('Your shareable tagline', 'ti-share') + '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;"><div style="background:var(--bg-neutral);border-radius:8px;padding:10px 12px;"><p style="font-size:14px;font-weight:500;line-height:1.45;margin:0;">' + esc(D.tagline) + '</p></div><p style="font-size:11px;color:var(--text-muted);margin:0;">Ready for LinkedIn or a bio. Press and hold to copy.</p>' + (cl ? '<div>' + cl + '</div>' : '') + '</div>');
+}
+/* Recap is always last and carries the PDF button. */
+var goal = D.goal ? '<div style="background:var(--bg-neutral);border-radius:8px;padding:8px 10px;"><p style="font-size:11px;color:var(--text-secondary);margin:0 0 1px;">Next goal</p><p style="font-size:12px;line-height:1.4;margin:0;">' + esc(D.goal) + '</p></div>' : '';
+steps.push(head('Your recap', 'ti-flag') + '<p style="font-size:17px;font-weight:500;line-height:1.3;margin:0 0 8px;">' + esc(D.recap_headline || 'Your recap') + '</p>' + goal + '<div style="display:flex;gap:8px;align-items:center;margin-top:auto;"><button id="dl">Download PDF \u2197</button><button id="replay">Replay</button></div>');
+
+var holder = document.getElementById('holder');
+var scaler = document.getElementById('scaler');
+var card = document.getElementById('card');
+var inner = document.getElementById('inner');
+var faces = [document.getElementById('f0'), document.getElementById('f1')];
+var dotsEl = document.getElementById('dots');
+var hint = document.getElementById('hint');
+var step = 0;
+var rot = 0;
+function fit() {
+  var avail = document.documentElement.clientWidth - 8;
+  var s = Math.min(1, avail / 392);
+  if (s <= 0) { s = 1; }
+  scaler.style.transform = 'scale(' + s + ')';
+  holder.style.width = (392 * s) + 'px';
+  holder.style.height = (224 * s) + 'px';
+}
+for (var d = 0; d < steps.length; d++) {
+  var dot = document.createElement('span');
+  dot.style.cssText = 'width:6px;height:6px;border-radius:50%;background:var(--border-strong);';
+  dotsEl.appendChild(dot);
+}
+function paint() {
+  for (var d = 0; d < steps.length; d++) {
+    dotsEl.children[d].style.background = d === step ? 'var(--text-primary)' : 'var(--border-strong)';
+  }
+  hint.textContent = step === steps.length - 1 ? 'Last step' : (step + 1) + ' of ' + steps.length;
+}
+function render(toStep) {
+  step = toStep;
+  rot += 1;
+  faces[rot % 2].innerHTML = steps[step];
+  inner.style.transform = 'rotateY(' + (rot * 180) + 'deg)';
+  paint();
+  var dl = document.getElementById('dl');
+  var rp = document.getElementById('replay');
+  if (dl) {
+    dl.addEventListener('click', function(e) { e.stopPropagation(); sendPrompt('Make my Claude Wrapped PDF'); });
+    rp.addEventListener('click', function(e) { e.stopPropagation(); render(0); });
+  }
+}
+function next() { if (step < steps.length - 1) { render(step + 1); } }
+faces[0].innerHTML = steps[0];
+paint();
+fit();
+window.addEventListener('resize', fit);
+card.addEventListener('click', next);
+card.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+</script>
